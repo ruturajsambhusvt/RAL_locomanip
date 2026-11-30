@@ -1,5 +1,22 @@
 (function () {
   "use strict";
+  /* ---- light / dark switch: system setting until the visitor picks one ---- */
+  var root = document.documentElement, sys = window.matchMedia("(prefers-color-scheme: dark)");
+  function theme() { return root.dataset.theme || (sys.matches ? "dark" : "light"); }
+  function label() {
+    var b = document.querySelector(".theme"); if (!b) return;
+    var t = theme() === "dark" ? "Switch to light mode" : "Switch to dark mode";
+    b.setAttribute("aria-label", t); b.title = t;
+  }
+  var tb = document.querySelector(".theme");
+  if (tb) tb.addEventListener("click", function () {
+    var next = theme() === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    label(); window.dispatchEvent(new Event("themechange"));
+  });
+  if (sys.addEventListener) sys.addEventListener("change", function () { label(); window.dispatchEvent(new Event("themechange")); });
+  label();
   /* ---- equations ---- */
   if (window.renderMathInElement) {
     window.renderMathInElement(document.querySelector("#method"), {
@@ -128,6 +145,7 @@
   }
   draw();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  window.addEventListener("themechange", draw);
   var last = host.clientWidth, timer;
   window.addEventListener("resize", function () {
     clearTimeout(timer);
